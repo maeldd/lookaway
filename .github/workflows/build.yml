@@ -1,0 +1,20 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build app bundle
+        run: ./build.sh
+      - name: Zip app
+        run: cd build && ditto -c -k --keepParent Lookaway.app Lookaway.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lookaway
+          path: build/Lookaway.zip
