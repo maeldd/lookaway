@@ -13,8 +13,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem!
     private let statusLine = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let angleLine = NSMenuItem(title: "", action: nil, keyEquivalent: "")
-    private let enableItem = NSMenuItem(title: "Protection active", action: #selector(toggleEnabled), keyEquivalent: "")
-    private let recenterItem = NSMenuItem(title: "Recentrer", action: #selector(recenter), keyEquivalent: "")
+    private let enableItem = NSMenuItem(title: L("Protection on"), action: #selector(toggleEnabled), keyEquivalent: "")
+    private let recenterItem = NSMenuItem(title: L("Recenter"), action: #selector(recenter), keyEquivalent: "")
 
     private var recenterHotKey: HotKey?
     private var escapeHotKey: HotKey?
@@ -93,7 +93,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         recenterHotKey = HotKey(keyCode: settings.recenterKeyCode, modifiers: settings.recenterModifiers) { [weak self] in
             self?.recenter()
         }
-        recenterItem.title = "Recentrer (\(settings.recenterShortcutDisplay))"
+        recenterItem.title = LF("Recenter (%@)", settings.recenterShortcutDisplay)
     }
 
     // MARK: Barre de menus
@@ -113,10 +113,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(enableItem)
         menu.addItem(recenterItem)
         menu.addItem(.separator())
-        let settingsItem = NSMenuItem(title: "Réglages…", action: #selector(openSettings), keyEquivalent: ",")
+        let settingsItem = NSMenuItem(title: L("Settings…"), action: #selector(openSettings), keyEquivalent: ",")
         settingsItem.target = self
         menu.addItem(settingsItem)
-        menu.addItem(NSMenuItem(title: "Quitter Lookaway", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(title: L("Quit Lookaway"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         statusItem.menu = menu
     }
 
@@ -128,18 +128,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         enableItem.state = settings.enabled ? .on : .off
 
         if CMHeadphoneMotionManager.authorizationStatus() == .denied {
-            statusLine.title = "Accès aux mouvements refusé (Réglages Système › Confidentialité)"
+            statusLine.title = L("Motion access denied (System Settings › Privacy & Security)")
         } else if let err = tracker.lastError, !tracker.isConnected {
             statusLine.title = err
         } else {
-            statusLine.title = tracker.isConnected ? "AirPods connectés" : "En attente d'AirPods compatibles…"
+            statusLine.title = tracker.isConnected ? L("AirPods connected") : L("Waiting for compatible AirPods…")
         }
         updateAngleLine()
     }
 
     private func updateAngleLine() {
         if let d = lastDeviation {
-            angleLine.title = String(format: "Écart : %.0f° (zone de confort %.0f°)", d.magnitude, settings.comfortZone)
+            angleLine.title = LF("Deviation: %.0f° (comfort zone %.0f°)", d.magnitude, settings.comfortZone)
             angleLine.isHidden = false
         } else {
             angleLine.isHidden = true
@@ -166,7 +166,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 onShortcutChange: { [weak self] in self?.registerRecenterHotKey() }
             )
             let window = NSWindow(contentViewController: NSHostingController(rootView: view))
-            window.title = "Réglages de Lookaway"
+            window.title = L("Lookaway Settings")
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.center()

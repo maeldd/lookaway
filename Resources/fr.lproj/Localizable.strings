@@ -1,0 +1,41 @@
+/* Barre de menus */
+"Protection on" = "Protection active";
+"Recenter" = "Recentrer";
+"Recenter (%@)" = "Recentrer (%@)";
+"Settings…" = "Réglages…";
+"Quit Lookaway" = "Quitter Lookaway";
+"Motion access denied (System Settings › Privacy & Security)" = "Accès aux mouvements refusé (Réglages Système › Confidentialité et sécurité)";
+"AirPods connected" = "AirPods connectés";
+"Waiting for compatible AirPods…" = "En attente d'AirPods compatibles…";
+"Deviation: %.0f° (comfort zone %.0f°)" = "Écart : %.0f° (zone de confort %.0f°)";
+"Head tracking is not available on this Mac" = "Suivi de la tête indisponible sur ce Mac";
+
+/* Réglages */
+"Lookaway Settings" = "Réglages de Lookaway";
+"Detection" = "Détection";
+"Comfort zone" = "Zone de confort";
+"Full cover at" = "Couverture totale à";
+"The whole screen blurs as soon as your head turns past %d°." = "L'écran se floute entièrement dès que la tête dépasse %d°.";
+"The blur starts past %d° and covers the whole screen at %d°." = "Le flou commence au-delà de %d° et couvre tout l'écran à %d°.";
+"Effect" = "Effet";
+"Blur type" = "Type de flou";
+"Sweeping veil" = "Voile qui balaie l'écran";
+"Full blur" = "Flou complet";
+"Sweep direction" = "Sens du balayage";
+"With the head" = "Dans le sens de la tête";
+"From the side you look at" = "Depuis le côté regardé";
+"Intensity" = "Intensité";
+"The whole screen fades to blur at once, with no sweeping effect." = "Tout l'écran se floute d'un coup, en fondu, sans effet de balayage.";
+"Head turned left: the blur starts at the right edge and moves left." = "Tête tournée vers la gauche : le flou part du bord droit et avance vers la gauche.";
+"Head turned left: the blur starts at the left edge and moves right." = "Tête tournée vers la gauche : le flou part du bord gauche et avance vers la droite.";
+"Preview" = "Aperçu";
+"Timing" = "Timing";
+"Delay before blur" = "Délai avant le flou";
+"Fade-in duration" = "Durée d'apparition";
+"Fade-out duration" = "Durée de disparition";
+"The delay is how long your head must stay outside the comfort zone before the blur starts. The durations set how fast the screen blurs and clears again." = "Le délai est le temps passé hors de la zone de confort avant que le flou démarre. Les durées règlent la vitesse à laquelle l'écran se floute puis redevient net.";
+"Shortcuts" = "Raccourcis";
+"Type a shortcut…" = "Tapez un raccourci…";
+"Esc always clears an active blur until you look back at the screen." = "Échap efface toujours un flou actif, jusqu'à ce que vous regardiez à nouveau l'écran.";
+"General" = "Général";
+"Launch at login" = "Lancer à l'ouverture de session";

@@ -41,7 +41,9 @@ Au premier lancement, acceptez l'accès à **Mouvements et forme**. Pour garder 
 3. Tournez la tête : au-delà de la zone de confort, le voile arrive.
 4. **Échap** efface le voile jusqu'à ce que vous regardiez de nouveau l'écran.
 
-Aperçu sans AirPods : bouton *Aperçu du voile* dans les Réglages, ou `open --env LOOKAWAY_DEMO=1 build/Lookaway.app`.
+L'interface s'affiche en français si votre Mac est en français, en anglais sinon.
+
+Aperçu sans AirPods : bouton *Aperçu* dans les Réglages, ou `open --env LOOKAWAY_DEMO=1 build/Lookaway.app`.
 
 Tous les réglages, le fonctionnement interne et le dépannage sont détaillés dans le [README anglais](README.md).
 

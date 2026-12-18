@@ -35,7 +35,7 @@ final class HeadTracker: NSObject, CMHeadphoneMotionManagerDelegate {
     func start() {
         manager.delegate = self
         guard manager.isDeviceMotionAvailable else {
-            lastError = "Suivi de la tête indisponible sur ce Mac"
+            lastError = L("Head tracking is not available on this Mac")
             onStatusChange?()
             return
         }

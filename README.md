@@ -63,7 +63,7 @@ Menu bar icon:
 
 ### Settings
 
-Open **Settings…** from the menu bar (⌘,). The interface is currently in French; the table below gives the English meaning.
+Open **Settings…** from the menu bar (⌘,). The interface is in English, and in French when your Mac is set to French.
 
 | Setting | Range | Default | What it does |
 |---|---|---|---|
@@ -78,7 +78,7 @@ Open **Settings…** from the menu bar (⌘,). The interface is currently in Fre
 | Recenter shortcut | — | ⌃⌥⌘L | Click and type a new shortcut (needs at least one modifier) |
 | Launch at login | — | Off | Starts Lookaway when you log in |
 
-**Preview without AirPods:** click *Aperçu du voile* (Preview veil) in Settings, or run
+**Preview without AirPods:** click *Preview* in Settings, or run
 
 ```bash
 open --env LOOKAWAY_DEMO=1 build/Lookaway.app
@@ -110,6 +110,7 @@ AirPods ──► CMHeadphoneMotionManager ──► HeadTracker ──► AppDe
 | [`Sources/Lookaway/Settings.swift`](Sources/Lookaway/Settings.swift) | Persisted preferences (`UserDefaults`) |
 | [`Sources/Lookaway/HotKey.swift`](Sources/Lookaway/HotKey.swift) | Global shortcuts (Carbon) |
 | [`Resources/Info.plist`](Resources/Info.plist) | Bundle info, `LSUIElement`, `NSMotionUsageDescription` |
+| [`Resources/fr.lproj/`](Resources/fr.lproj) | French translation (keys are the English strings, see `Localization.swift`) |
 | [`build.sh`](build.sh) | Build + bundle + ad hoc signing |
 
 ## Troubleshooting
@@ -127,7 +128,7 @@ AirPods ──► CMHeadphoneMotionManager ──► HeadTracker ──► AppDe
 - Different effects: pixelation, full black, a custom image.
 - Auto-lock the screen after N seconds away.
 - Pause automatically during video calls or fullscreen video.
-- English localization of the interface.
+- More languages: add a `Resources/<lang>.lproj/Localizable.strings` (see the French one).
 - A proper app icon, notarized release builds, a Homebrew cask.
 
 Pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
