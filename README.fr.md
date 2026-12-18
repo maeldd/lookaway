@@ -25,7 +25,17 @@ Lookaway est une petite app macOS open source qui vit dans la barre de menus. El
 - AirPods 3e génération ou plus, AirPods Pro, AirPods Max (connectés au Mac)
 - Xcode 15+ ou les outils en ligne de commande Swift 5.9+
 
-## Installation
+## Téléchargement
+
+Téléchargez le dernier **`Lookaway-x.y.z.zip`** sur la [page des releases](https://github.com/maeldd/lookaway/releases/latest), dézippez-le et placez **Lookaway.app** dans `/Applications`.
+
+L'app n'est pas notarisée par Apple : la première fois, faites clic droit → **Ouvrir** → **Ouvrir**, ou lancez :
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Lookaway.app
+```
+
+## Installation depuis les sources
 
 ```bash
 git clone https://github.com/maeldd/lookaway.git

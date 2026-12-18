@@ -33,6 +33,16 @@ Useful in open spaces, cafés, trains — or just to play with head tracking on 
 
 AirPods 1st and 2nd gen have no head-tracking sensors and are not supported. Keep your AirPods connected **to the Mac** while using the app.
 
+## Download
+
+Grab the latest **`Lookaway-x.y.z.zip`** from the [Releases page](https://github.com/maeldd/lookaway/releases/latest), unzip it and move **Lookaway.app** to `/Applications`.
+
+The app is not notarized by Apple, so the first time right-click it → **Open** → **Open**, or run:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Lookaway.app
+```
+
 ## Install (build from source)
 
 ```bash
@@ -46,7 +56,7 @@ open build/Lookaway.app
 
 On first launch macOS asks for access to **Motion & Fitness** — accept it, otherwise the app cannot read your head movements.
 
-> Each push to `main` is also built by GitHub Actions (see the *Actions* tab → latest run → `Lookaway` artifact). That build is not notarized: after unzipping, right-click the app → **Open** the first time, or run `xattr -dr com.apple.quarantine Lookaway.app`.
+> Development builds of every push to `main` are also available as artifacts in the *Actions* tab.
 
 ## Usage
 
