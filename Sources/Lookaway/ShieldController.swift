@@ -173,6 +173,23 @@ final class ShieldController {
 
         // Le front du voile balaie l'écran depuis le bord vers lequel on regarde.
         // `edge` va de -0.25 (rien de couvert) à 1 (tout couvert).
+        // Flou complet : tout l'écran, sans balayage ; la progression devient un fondu d'opacité.
+        if Settings.shared.uniformBlur {
+            lastMaskKey = "uniform"
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            for w in windows {
+                w.blurView.maskImage = nil
+                w.blurView.alphaValue = 0.6 + 0.4 * strength
+                w.tintLayer.opacity = Float(0.15 + 0.6 * strength)
+                w.tintMask.locations = [1, 1.25] // masque plein : teinte sur tout l'écran
+                w.alphaValue = progress
+                if !w.isVisible { w.orderFrontRegardless() }
+            }
+            CATransaction.commit()
+            return
+        }
+
         let feather = 0.25
         let edge = progress * (1 + feather) - feather
         // Bord d'où part le voile : opposé au regard si l'on suit la tête.
@@ -191,6 +208,7 @@ final class ShieldController {
             if let image {
                 w.blurView.maskImage = image
             }
+            w.alphaValue = 1
             w.blurView.alphaValue = 0.6 + 0.4 * strength
             w.tintLayer.opacity = Float(0.15 + 0.6 * strength)
             w.tintMask.startPoint = start

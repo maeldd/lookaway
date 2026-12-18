@@ -2,6 +2,37 @@ import AppKit
 import ServiceManagement
 import SwiftUI
 
+/// Curseur sans graduations : la valeur est arrondie au pas, affichée à droite dans une largeur fixe.
+private struct SliderRow: View {
+    let title: String
+    @Binding var value: Double
+    let range: ClosedRange<Double>
+    let step: Double
+    let format: (Double) -> String
+
+    var body: some View {
+        LabeledContent(title) {
+            HStack(spacing: 12) {
+                Slider(value: Binding(
+                    get: { value },
+                    set: { value = min(max(($0 / step).rounded() * step, range.lowerBound), range.upperBound) }
+                ), in: range)
+                .controlSize(.small)
+                Text(format(value))
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .frame(width: 52, alignment: .trailing)
+            }
+            .frame(width: 230)
+        }
+    }
+}
+
+private func degrees(_ v: Double) -> String { "\(Int(v.rounded()))°" }
+private func seconds(_ v: Double) -> String {
+    String(format: "%.2f s", v).replacingOccurrences(of: ".", with: ",")
+}
+
 struct SettingsView: View {
     @ObservedObject var settings = Settings.shared
     var onPreview: () -> Void
@@ -15,57 +46,48 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section("Détection") {
-                LabeledContent("Zone de confort") {
-                    HStack {
-                        Slider(value: $settings.comfortZone, in: 2...30, step: 1)
-                        Text("\(Int(settings.comfortZone))°").monospacedDigit().frame(width: 36, alignment: .trailing)
-                    }
+                SliderRow(title: "Zone de confort", value: $settings.comfortZone,
+                          range: 2...30, step: 1, format: degrees)
+                if !settings.uniformBlur {
+                    SliderRow(title: "Couverture totale à", value: $settings.transitionDistance,
+                              range: 5...45, step: 1, format: { "+" + degrees($0) })
                 }
-                LabeledContent("Couverture totale à") {
-                    HStack {
-                        Slider(value: $settings.transitionDistance, in: 5...45, step: 1)
-                        Text("+\(Int(settings.transitionDistance))°").monospacedDigit().frame(width: 36, alignment: .trailing)
-                    }
-                }
-                Text("Le flou commence au-delà de la zone de confort et couvre tout l'écran \(Int(settings.transitionDistance))° plus loin.")
+                Text(settings.uniformBlur
+                     ? "L'écran se floute entièrement dès que la tête dépasse \(Int(settings.comfortZone))°."
+                     : "Le flou commence au-delà de \(Int(settings.comfortZone))° et couvre tout l'écran à \(Int(settings.comfortZone + settings.transitionDistance))°.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 
-            Section("Voile") {
-                LabeledContent("Intensité") {
-                    Slider(value: $settings.blurStrength, in: 0.3...1)
+            Section("Effet") {
+                Picker("Type de flou", selection: $settings.uniformBlur) {
+                    Text("Voile qui balaie l'écran").tag(false)
+                    Text("Flou complet").tag(true)
                 }
-                Picker("Sens du balayage", selection: $settings.followHead) {
-                    Text("Dans le sens de la tête").tag(true)
-                    Text("Depuis le côté regardé").tag(false)
+                if !settings.uniformBlur {
+                    Picker("Sens du balayage", selection: $settings.followHead) {
+                        Text("Dans le sens de la tête").tag(true)
+                        Text("Depuis le côté regardé").tag(false)
+                    }
                 }
-                Text(settings.followHead
-                     ? "Tête tournée vers la gauche : le flou part du bord droit et avance vers la gauche."
-                     : "Tête tournée vers la gauche : le flou part du bord gauche et avance vers la droite.")
+                SliderRow(title: "Intensité", value: $settings.blurStrength,
+                          range: 0.3...1, step: 0.05, format: { "\(Int(($0 * 100).rounded())) %" })
+                Text(settings.uniformBlur
+                     ? "Tout l'écran se floute d'un coup, en fondu, sans effet de balayage."
+                     : settings.followHead
+                        ? "Tête tournée vers la gauche : le flou part du bord droit et avance vers la gauche."
+                        : "Tête tournée vers la gauche : le flou part du bord gauche et avance vers la droite.")
                     .font(.caption).foregroundStyle(.secondary)
-                Button("Aperçu du voile", action: onPreview)
+                Button("Aperçu", action: onPreview)
             }
 
             Section("Timing") {
-                LabeledContent("Délai avant le flou") {
-                    HStack {
-                        Slider(value: $settings.triggerDelay, in: 0...3, step: 0.1)
-                        Text(seconds(settings.triggerDelay)).monospacedDigit().frame(width: 44, alignment: .trailing)
-                    }
-                }
-                LabeledContent("Durée d'apparition") {
-                    HStack {
-                        Slider(value: $settings.fadeInDuration, in: 0...2, step: 0.05)
-                        Text(seconds(settings.fadeInDuration)).monospacedDigit().frame(width: 44, alignment: .trailing)
-                    }
-                }
-                LabeledContent("Durée de disparition") {
-                    HStack {
-                        Slider(value: $settings.fadeOutDuration, in: 0...2, step: 0.05)
-                        Text(seconds(settings.fadeOutDuration)).monospacedDigit().frame(width: 44, alignment: .trailing)
-                    }
-                }
-                Text("Le délai est le temps passé hors de la zone de confort avant que le flou démarre. Les durées règlent la vitesse à laquelle le voile couvre puis libère l'écran.")
+                SliderRow(title: "Délai avant le flou", value: $settings.triggerDelay,
+                          range: 0...3, step: 0.1, format: seconds)
+                SliderRow(title: "Durée d'apparition", value: $settings.fadeInDuration,
+                          range: 0...2, step: 0.05, format: seconds)
+                SliderRow(title: "Durée de disparition", value: $settings.fadeOutDuration,
+                          range: 0...2, step: 0.05, format: seconds)
+                Text("Le délai est le temps passé hors de la zone de confort avant que le flou démarre. Les durées règlent la vitesse à laquelle l'écran se floute puis redevient net.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 
@@ -75,7 +97,7 @@ struct SettingsView: View {
                         recording ? stopRecording() : startRecording()
                     }
                 }
-                Text("Échap efface toujours un voile actif, jusqu'à ce que vous regardiez à nouveau l'écran.")
+                Text("Échap efface toujours un flou actif, jusqu'à ce que vous regardiez à nouveau l'écran.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 
@@ -88,13 +110,9 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 440)
+        .frame(width: 500)
         .fixedSize(horizontal: false, vertical: true)
         .onDisappear { stopRecording() }
-    }
-
-    private func seconds(_ v: Double) -> String {
-        String(format: "%.2g s", v).replacingOccurrences(of: ".", with: ",")
     }
 
     private func startRecording() {

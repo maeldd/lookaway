@@ -68,7 +68,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if dismissed || waited < settings.triggerDelay {
             shield.hide()
         } else {
-            shield.setTarget(over / max(settings.transitionDistance, 1), direction: d.direction)
+            // Flou complet : tout ou rien selon l'angle, la durée d'apparition fait le fondu.
+            let cover = settings.uniformBlur ? 1 : over / max(settings.transitionDistance, 1)
+            shield.setTarget(cover, direction: d.direction)
         }
     }
 

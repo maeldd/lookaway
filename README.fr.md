@@ -9,7 +9,7 @@ Lookaway est une petite app macOS open source qui vit dans la barre de menus. El
 ## Fonctionnalités
 
 - 🎧 Suivi de la tête via les AirPods (`CMHeadphoneMotionManager`).
-- 🌫️ Flou directionnel : le voile avance dans le sens de la tête (ou depuis le côté regardé, au choix).
+- 🌫️ Deux modes : un voile directionnel qui avance dans le sens de la tête, ou un flou complet de l'écran en fondu.
 - 🎯 Zone de confort réglable (2–30°, 15° par défaut) pour ignorer les petits mouvements.
 - 📏 Couverture progressive jusqu'à un angle réglable (+18° par défaut).
 - ⏱️ Timing : délai avant le flou, durées d'apparition et de disparition.

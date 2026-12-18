@@ -13,7 +13,7 @@ Useful in open spaces, cafés, trains — or just to play with head tracking on 
 ## Features
 
 - 🎧 **Head tracking via AirPods** — uses `CMHeadphoneMotionManager` (the same sensors as Apple's dynamic head tracking).
-- 🌫️ **Directional blur** — the veil sweeps in the direction your head turns (or from the side you look at, your choice).
+- 🌫️ **Two blur modes** — a directional veil that sweeps in the direction your head turns, or a full-screen blur that fades in at once.
 - 🎯 **Comfort zone** — small movements while reading are ignored (2–30°, default 15°).
 - 📏 **Progressive cover** — full cover is reached a configurable angle beyond the comfort zone (default +18°).
 - ⏱️ **Timing** — delay before blurring (ignore quick glances), fade-in and fade-out durations.
@@ -68,9 +68,10 @@ Open **Settings…** from the menu bar (⌘,). The interface is currently in Fre
 | Setting | Range | Default | What it does |
 |---|---|---|---|
 | Comfort zone | 2–30° | 15° | Head movement ignored below this angle |
-| Full cover at | +5–45° | +18° | Extra angle beyond the comfort zone at which the screen is fully covered |
-| Intensity | 30–100% | 100% | Strength of the veil |
-| Sweep direction | — | With the head | *With the head*: head turned left → blur starts on the right edge and moves left. *From the side you look at*: the opposite |
+| Blur type | — | Sweeping veil | *Sweeping veil*: a directional veil covers the screen progressively with the angle. *Full blur*: the whole screen blurs at once (simple fade) as soon as you leave the comfort zone |
+| Full cover at | +5–45° | +18° | *(Sweeping veil only)* Extra angle beyond the comfort zone at which the screen is fully covered |
+| Intensity | 30–100% | 100% | Strength of the blur |
+| Sweep direction | — | With the head | *(Sweeping veil only)* *With the head*: head turned left → blur starts on the right edge and moves left. *From the side you look at*: the opposite |
 | Delay before blur | 0–3 s | 0 s | Time spent outside the comfort zone before the blur starts |
 | Fade-in duration | 0–2 s | 0.3 s | Time for the veil to fully cover the screen |
 | Fade-out duration | 0–2 s | 0.15 s | Time for the screen to clear when you look back |

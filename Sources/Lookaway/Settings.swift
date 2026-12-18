@@ -19,6 +19,9 @@ final class Settings: ObservableObject {
     /// (tête à gauche → le flou part de la droite vers la gauche).
     /// false : le voile part du bord vers lequel on regarde.
     @Published var followHead: Bool { didSet { d.set(followHead, forKey: "followHead") } }
+    /// true : tout l'écran se floute d'un bloc (fondu uniforme) dès la sortie de la zone de confort,
+    /// sans balayage directionnel. false : voile qui balaie l'écran selon l'angle.
+    @Published var uniformBlur: Bool { didSet { d.set(uniformBlur, forKey: "uniformBlur") } }
 
     /// Temps (s) passé hors de la zone de confort avant que le flou démarre. 0–3, défaut 0.
     @Published var triggerDelay: Double { didSet { d.set(triggerDelay, forKey: "triggerDelay") } }
@@ -39,6 +42,7 @@ final class Settings: ObservableObject {
             "blurStrength": 1.0,
             "enabled": true,
             "followHead": true,
+            "uniformBlur": false,
             "triggerDelay": 0.0,
             "fadeInDuration": 0.3,
             "fadeOutDuration": 0.15,
@@ -51,6 +55,7 @@ final class Settings: ObservableObject {
         blurStrength = d.double(forKey: "blurStrength")
         enabled = d.bool(forKey: "enabled")
         followHead = d.bool(forKey: "followHead")
+        uniformBlur = d.bool(forKey: "uniformBlur")
         triggerDelay = d.double(forKey: "triggerDelay")
         fadeInDuration = d.double(forKey: "fadeInDuration")
         fadeOutDuration = d.double(forKey: "fadeOutDuration")
