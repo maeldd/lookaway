@@ -39,3 +39,21 @@
 "Esc always clears an active blur until you look back at the screen." = "Échap efface toujours un flou actif, jusqu'à ce que vous regardiez à nouveau l'écran.";
 "General" = "Général";
 "Launch at login" = "Lancer à l'ouverture de session";
+
+/* Caméra */
+"Source" = "Source";
+"Detect attention with" = "Détecter l'attention avec";
+"AirPods" = "AirPods";
+"Camera" = "Caméra";
+"AirPods + Camera" = "AirPods + caméra";
+"Blur when nobody is in front of the screen" = "Flouter quand personne n'est devant l'écran";
+"Blur when someone else is looking" = "Flouter quand quelqu'un d'autre regarde";
+"Use eye tracking (experimental)" = "Suivre les yeux (expérimental)";
+"The camera is analyzed on your Mac only: no image is stored or sent. Its green light stays on while Lookaway uses it." = "La caméra est analysée uniquement sur votre Mac : aucune image n'est stockée ni envoyée. Son voyant vert reste allumé tant que Lookaway l'utilise.";
+"Camera access denied (System Settings › Privacy & Security)" = "Accès à la caméra refusé (Réglages Système › Confidentialité et sécurité)";
+"No camera available" = "Aucune caméra disponible";
+"Camera off" = "Caméra éteinte";
+"Camera starting…" = "Démarrage de la caméra…";
+"Camera: nobody in front of the screen" = "Caméra : personne devant l'écran";
+"Camera: you" = "Caméra : vous";
+"Camera: %d people" = "Caméra : %d personnes";

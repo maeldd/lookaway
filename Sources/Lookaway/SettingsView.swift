@@ -45,6 +45,21 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            Section(L("Source")) {
+                Picker(L("Detect attention with"), selection: $settings.source) {
+                    Text(L("AirPods")).tag(TrackingSource.airpods)
+                    Text(L("Camera")).tag(TrackingSource.camera)
+                    Text(L("AirPods + Camera")).tag(TrackingSource.both)
+                }
+                if settings.source.usesCamera {
+                    Toggle(L("Blur when nobody is in front of the screen"), isOn: $settings.blurWhenAbsent)
+                    Toggle(L("Blur when someone else is looking"), isOn: $settings.blurOnSecondFace)
+                    Toggle(L("Use eye tracking (experimental)"), isOn: $settings.useEyes)
+                    Text(L("The camera is analyzed on your Mac only: no image is stored or sent. Its green light stays on while Lookaway uses it."))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+
             Section(L("Detection")) {
                 SliderRow(title: L("Comfort zone"), value: $settings.comfortZone,
                           range: 2...30, step: 1, format: degrees)

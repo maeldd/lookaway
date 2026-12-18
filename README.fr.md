@@ -2,7 +2,7 @@
 
 # Lookaway
 
-**L'écran de votre Mac se floute quand vous détournez le regard, grâce aux capteurs de mouvement de vos AirPods.**
+**L'écran de votre Mac se floute quand vous détournez le regard, grâce aux capteurs de vos AirPods ou à la caméra du Mac.**
 
 Lookaway est une petite app macOS open source qui vit dans la barre de menus. Elle lit le suivi de la tête des AirPods compatibles et, dès que vous tournez la tête, fait glisser un voile flou sur tous vos écrans. Regardez à nouveau l'écran et tout redevient net.
 
@@ -11,18 +11,19 @@ Lookaway est une petite app macOS open source qui vit dans la barre de menus. El
 ## Fonctionnalités
 
 - 🎧 Suivi de la tête via les AirPods (`CMHeadphoneMotionManager`).
+- 📷 Attention via la caméra : orientation du visage, absence, deuxième visage qui regarde l'écran, et les yeux en option (Vision, sur l'appareil).
 - 🌫️ Deux modes : un voile directionnel qui avance dans le sens de la tête, ou un flou complet de l'écran en fondu.
 - 🎯 Zone de confort réglable (2–30°, 15° par défaut) pour ignorer les petits mouvements.
 - 📏 Couverture progressive jusqu'à un angle réglable (+18° par défaut).
 - ⏱️ Timing : délai avant le flou, durées d'apparition et de disparition.
 - ⌨️ Raccourci global de recentrage (⌃⌥⌘L, modifiable) ; **Échap** efface toujours le voile.
 - 🖥️ Multi-écrans.
-- 🔒 Aucune connexion réseau, aucune statistique, pas de permission d'enregistrement d'écran. Seul l'accès *Mouvements* est demandé.
+- 🔒 Aucune connexion réseau, aucune statistique, pas de permission d'enregistrement d'écran. Les images de la caméra sont analysées en mémoire, jamais stockées ni envoyées.
 
 ## Prérequis
 
 - macOS 14 Sonoma ou plus récent
-- AirPods 3e génération ou plus, AirPods Pro, AirPods Max (connectés au Mac)
+- AirPods 3e génération ou plus, AirPods Pro, AirPods Max (connectés au Mac), **ou** une caméra
 - Xcode 15+ ou les outils en ligne de commande Swift 5.9+
 
 ## Téléchargement
@@ -52,6 +53,8 @@ Au premier lancement, acceptez l'accès à **Mouvements et forme**. Pour garder 
 2. Menu 👁 → **Recentrer** (ou ⌃⌥⌘L).
 3. Tournez la tête : au-delà de la zone de confort, le voile arrive.
 4. **Échap** efface le voile jusqu'à ce que vous regardiez de nouveau l'écran.
+
+Pour utiliser la caméra : **Réglages → Source → Caméra** (ou AirPods + caméra). Options : flouter quand personne n'est devant l'écran, quand quelqu'un d'autre regarde, et suivi des yeux (expérimental). Le voyant vert reste allumé tant que la caméra est utilisée.
 
 L'interface s'affiche en français si votre Mac est en français, en anglais sinon.
 

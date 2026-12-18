@@ -14,5 +14,5 @@ cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp -R Resources/*.lproj "$APP/Contents/Resources/"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 
-codesign --force --sign - --options runtime "$APP"
+codesign --force --sign - --options runtime --entitlements Resources/Lookaway.entitlements "$APP"
 echo "OK : $APP"

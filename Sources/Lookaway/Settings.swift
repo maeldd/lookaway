@@ -2,6 +2,13 @@ import AppKit
 import Carbon
 import Combine
 
+/// D'où vient l'information d'attention.
+enum TrackingSource: String, CaseIterable {
+    case airpods, camera, both
+    var usesAirPods: Bool { self != .camera }
+    var usesCamera: Bool { self != .airpods }
+}
+
 /// Réglages persistés dans UserDefaults.
 final class Settings: ObservableObject {
     static let shared = Settings()
@@ -23,6 +30,15 @@ final class Settings: ObservableObject {
     /// sans balayage directionnel. false : voile qui balaie l'écran selon l'angle.
     @Published var uniformBlur: Bool { didSet { d.set(uniformBlur, forKey: "uniformBlur") } }
 
+    /// Source(s) utilisée(s) : AirPods, caméra ou les deux.
+    @Published var source: TrackingSource { didSet { d.set(source.rawValue, forKey: "source") } }
+    /// Caméra : flouter quand plus personne n'est devant l'écran.
+    @Published var blurWhenAbsent: Bool { didSet { d.set(blurWhenAbsent, forKey: "blurWhenAbsent") } }
+    /// Caméra : flouter quand un deuxième visage apparaît.
+    @Published var blurOnSecondFace: Bool { didSet { d.set(blurOnSecondFace, forKey: "blurOnSecondFace") } }
+    /// Caméra : tenir compte des yeux (fermés, regard latéral). Expérimental.
+    @Published var useEyes: Bool { didSet { d.set(useEyes, forKey: "useEyes") } }
+
     /// Temps (s) passé hors de la zone de confort avant que le flou démarre. 0–3, défaut 0.
     @Published var triggerDelay: Double { didSet { d.set(triggerDelay, forKey: "triggerDelay") } }
     /// Durée (s) d'une couverture complète à l'apparition. 0–2, défaut 0,3.
@@ -43,6 +59,10 @@ final class Settings: ObservableObject {
             "enabled": true,
             "followHead": true,
             "uniformBlur": false,
+            "source": TrackingSource.airpods.rawValue,
+            "blurWhenAbsent": true,
+            "blurOnSecondFace": true,
+            "useEyes": false,
             "triggerDelay": 0.0,
             "fadeInDuration": 0.3,
             "fadeOutDuration": 0.15,
@@ -56,6 +76,10 @@ final class Settings: ObservableObject {
         enabled = d.bool(forKey: "enabled")
         followHead = d.bool(forKey: "followHead")
         uniformBlur = d.bool(forKey: "uniformBlur")
+        source = TrackingSource(rawValue: d.string(forKey: "source") ?? "") ?? .airpods
+        blurWhenAbsent = d.bool(forKey: "blurWhenAbsent")
+        blurOnSecondFace = d.bool(forKey: "blurOnSecondFace")
+        useEyes = d.bool(forKey: "useEyes")
         triggerDelay = d.double(forKey: "triggerDelay")
         fadeInDuration = d.double(forKey: "fadeInDuration")
         fadeOutDuration = d.double(forKey: "fadeOutDuration")

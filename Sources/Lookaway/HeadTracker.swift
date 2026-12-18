@@ -33,6 +33,7 @@ final class HeadTracker: NSObject, CMHeadphoneMotionManagerDelegate {
     static var authorizationStatus: CMAuthorizationStatus { CMHeadphoneMotionManager.authorizationStatus() }
 
     func start() {
+        guard !manager.isDeviceMotionActive else { return }
         manager.delegate = self
         guard manager.isDeviceMotionAvailable else {
             lastError = L("Head tracking is not available on this Mac")
@@ -52,7 +53,10 @@ final class HeadTracker: NSObject, CMHeadphoneMotionManagerDelegate {
     }
 
     func stop() {
+        guard manager.isDeviceMotionActive else { return }
         manager.stopDeviceMotionUpdates()
+        smoothed = nil
+        isConnected = false
     }
 
     /// Définit l'orientation actuelle comme « regarder l'écran ».

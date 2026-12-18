@@ -1,1 +1,2 @@
 "NSMotionUsageDescription" = "Lookaway lit l'orientation de votre tête via vos AirPods pour flouter l'écran quand vous regardez ailleurs.";
+"NSCameraUsageDescription" = "Lookaway peut utiliser la caméra pour vérifier que vous regardez l'écran et que personne d'autre ne le fait. Les images sont analysées uniquement sur votre Mac, jamais stockées ni envoyées.";

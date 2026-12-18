@@ -31,6 +31,8 @@
     <true/>
     <key>NSMotionUsageDescription</key>
     <string>Lookaway reads your head orientation from your AirPods to blur the screen when you look away.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Lookaway can use the camera to check that you are looking at the screen and that nobody else is. Images are analyzed on your Mac only and never stored or sent.</string>
     <key>NSHighResolutionCapable</key>
     <true/>
 </dict>
