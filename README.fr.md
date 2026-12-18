@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/icon.png" width="128" alt="Icône de Lookaway"></p>
+
 # Lookaway
 
 **L'écran de votre Mac se floute quand vous détournez le regard, grâce aux capteurs de mouvement de vos AirPods.**

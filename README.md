@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/icon.png" width="128" alt="Lookaway icon"></p>
+
 # Lookaway
 
 **Your Mac's screen blurs when you look away — powered by the motion sensors in your AirPods.**
@@ -112,6 +114,7 @@ AirPods ──► CMHeadphoneMotionManager ──► HeadTracker ──► AppDe
 | [`Resources/Info.plist`](Resources/Info.plist) | Bundle info, `LSUIElement`, `NSMotionUsageDescription` |
 | [`Resources/fr.lproj/`](Resources/fr.lproj) | French translation (keys are the English strings, see `Localization.swift`) |
 | [`build.sh`](build.sh) | Build + bundle + ad hoc signing |
+| [`scripts/make-icon.sh`](scripts/make-icon.sh) | Regenerates `Resources/AppIcon.icns` from the drawing code in `scripts/make-icon.swift` |
 
 ## Troubleshooting
 
@@ -129,7 +132,7 @@ AirPods ──► CMHeadphoneMotionManager ──► HeadTracker ──► AppDe
 - Auto-lock the screen after N seconds away.
 - Pause automatically during video calls or fullscreen video.
 - More languages: add a `Resources/<lang>.lproj/Localizable.strings` (see the French one).
-- A proper app icon, notarized release builds, a Homebrew cask.
+- Notarized release builds, a Homebrew cask.
 
 Pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
