@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lookaway — your screen blurs when you look away</title>
+<meta name="description" content="Free, open-source macOS menu bar app that blurs your screen when you look away, using your AirPods' motion sensors or your Mac's camera.">
+<meta property="og:title" content="Lookaway — your screen blurs when you look away">
+<meta property="og:description" content="Free, open-source macOS app. AirPods head tracking or camera, on-device, no screen recording.">
+<meta property="og:image" content="https://maeldd.github.io/lookaway/icon.png">
+<meta property="og:url" content="https://maeldd.github.io/lookaway/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="icon.png">
+<style>
+  :root {
+    --bg: #0d0b26;
+    --bg-2: #15113a;
+    --surface: rgba(255, 255, 255, 0.045);
+    --surface-2: rgba(255, 255, 255, 0.08);
+    --line: rgba(255, 255, 255, 0.10);
+    --text: #f2f1ff;
+    --muted: #a9a6d6;
+    --faint: #9894c4;
+    --indigo: #6c7bff;
+    --violet: #3a2db8;
+    --cyan: #3fe0f7;
+    --radius: 20px;
+    --max: 1120px;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+    --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: inherit; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+  /* Ambient glow */
+  .glow {
+    position: absolute; inset: 0 0 auto 0; height: 980px; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(600px 380px at 50% 0%, rgba(108, 123, 255, 0.35), transparent 70%),
+      radial-gradient(500px 340px at 85% 30%, rgba(63, 224, 247, 0.12), transparent 70%),
+      radial-gradient(520px 360px at 12% 38%, rgba(58, 45, 184, 0.35), transparent 70%);
+  }
+
+  /* Nav */
+  nav { position: relative; z-index: 2; }
+  .nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: -0.01em; text-decoration: none; }
+  .brand img { width: 30px; height: 30px; }
+  .nav-links { display: flex; gap: 26px; align-items: center; font-size: 14.5px; color: var(--muted); }
+  .nav-links a { text-decoration: none; transition: color .2s; }
+  .nav-links a:hover { color: var(--text); }
+  .gh { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--text) !important; }
+  .gh:hover { background: var(--surface-2); }
+
+  /* Hero */
+  header { position: relative; z-index: 1; text-align: center; padding: 56px 0 30px; }
+  .hero-icon { width: 128px; height: 128px; filter: drop-shadow(0 24px 50px rgba(58, 45, 184, .55)); animation: float 6s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-8px); } }
+  .pill { display: inline-flex; gap: 8px; align-items: center; margin-top: 26px; padding: 6px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-size: 13.5px; text-decoration: none; }
+  .pill b { color: var(--cyan); font-weight: 600; }
+  h1 {
+    font-family: var(--display); font-size: clamp(44px, 7.4vw, 86px); line-height: 1.0; letter-spacing: -0.045em;
+    margin: 22px auto 0; max-width: 900px; font-weight: 750;
+  }
+  h1 .soft {
+    color: #c9ceff;
+    filter: blur(0); animation: soften 5.5s ease-in-out infinite;
+  }
+  @keyframes soften { 0%, 55%, 100% { filter: blur(0); } 70%, 85% { filter: blur(7px); } }
+  .lede { max-width: 640px; margin: 22px auto 0; font-size: clamp(17px, 2.1vw, 20px); color: var(--muted); }
+  .ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 34px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 14px;
+    font-weight: 600; font-size: 16px; text-decoration: none; transition: transform .15s, box-shadow .2s, background .2s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: linear-gradient(180deg, #5562f0, #3a44cc); box-shadow: 0 8px 22px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255,255,255,.25); }
+  .btn-primary:hover { background: linear-gradient(180deg, #5f6bf5, #4049d6); }
+  .btn-ghost { background: var(--surface); border: 1px solid var(--line); }
+  .btn-ghost:hover { background: var(--surface-2); }
+  .meta { margin-top: 16px; color: var(--faint); font-size: 13.5px; }
+
+  /* Demo */
+  .demo { position: relative; z-index: 1; margin-top: 64px; }
+  .demo-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 22px; align-items: stretch; }
+  .mac {
+    position: relative; border-radius: 16px; overflow: hidden; background: #f6f6fb; color: #1d1b33;
+    box-shadow: 0 40px 90px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255,255,255,.08);
+    min-height: 380px; text-align: left;
+  }
+  .mac-bar { display: flex; align-items: center; gap: 8px; padding: 12px 14px; background: #e9e9f2; border-bottom: 1px solid #dcdce8; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .mac-title { margin-left: 10px; font-size: 13px; color: #6b6a85; font-weight: 500; }
+  .doc { padding: 26px 30px 32px; }
+  .doc .tag { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #c2185b; background: #fde4ee; padding: 3px 8px; border-radius: 6px; }
+  .doc h3 { margin: 12px 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+  .doc p { margin: 0 0 14px; color: #4a4866; font-size: 14.5px; }
+  .doc table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  .doc td { padding: 8px 0; border-bottom: 1px solid #e6e6ef; }
+  .doc td:last-child { text-align: right; font-weight: 600; }
+  .veil {
+    --edge: -25%;
+    position: absolute; inset: 0; pointer-events: none;
+    background: rgba(236, 236, 248, .35);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-mask-image: linear-gradient(var(--dir), #000 var(--edge), transparent calc(var(--edge) + 25%));
+    mask-image: linear-gradient(var(--dir), #000 var(--edge), transparent calc(var(--edge) + 25%));
+    --dir: to left;
+  }
+  .veil.full { -webkit-mask-image: none; mask-image: none; opacity: 0; transition: opacity .3s ease; }
+  .veil.full.on { opacity: 1; transition-duration: .3s; }
+
+  .panel {
+    border-radius: 16px; background: var(--surface); border: 1px solid var(--line); padding: 22px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .panel h4 { margin: 0; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); font-weight: 650; }
+  .head-wrap { position: relative; display: grid; place-items: center; height: 170px; }
+  .head-wrap svg { width: 210px; height: 170px; overflow: visible; }
+  .angle { font-family: var(--display); font-size: 40px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; text-align: center; line-height: 1; }
+  .angle small { display: block; font-size: 13px; color: var(--muted); font-weight: 500; letter-spacing: 0; margin-top: 6px; }
+  input[type=range] { width: 100%; accent-color: var(--indigo); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(0,0,0,.25); border: 1px solid var(--line); }
+  .seg button { border: 0; padding: 9px 8px; border-radius: 9px; background: transparent; color: var(--muted); font: 600 13.5px var(--font); cursor: pointer; }
+  .seg button[aria-pressed=true] { background: var(--surface-2); color: var(--text); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+  .hint { font-size: 13px; color: var(--faint); margin: 0; }
+
+  /* Sections */
+  section { position: relative; z-index: 1; padding: 110px 0 0; }
+  .eyebrow { color: var(--cyan); font-weight: 650; font-size: 13.5px; letter-spacing: .08em; text-transform: uppercase; }
+  h2 { font-family: var(--display); font-size: clamp(32px, 4.6vw, 50px); letter-spacing: -0.035em; line-height: 1.05; margin: 12px 0 14px; font-weight: 720; }
+  .sub { color: var(--muted); max-width: 620px; font-size: 18px; margin: 0; }
+  .center { text-align: center; }
+  .center .sub { margin: 0 auto; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 46px; }
+  .card {
+    padding: 24px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line);
+    transition: transform .25s, background .25s, border-color .25s;
+  }
+  .card:hover { transform: translateY(-3px); background: var(--surface-2); border-color: rgba(108, 123, 255, .35); }
+  .ico {
+    width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 16px;
+    background: linear-gradient(160deg, rgba(108,123,255,.35), rgba(58,45,184,.25)); border: 1px solid rgba(108,123,255,.35);
+  }
+  .ico svg { width: 22px; height: 22px; stroke: #dfe2ff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .card h3 { margin: 0 0 6px; font-size: 18px; letter-spacing: -0.01em; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .sources { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 46px; }
+  .source { padding: 30px; border-radius: 24px; border: 1px solid var(--line); background: linear-gradient(160deg, rgba(108,123,255,.14), rgba(255,255,255,.02)); }
+  .source.cam { background: linear-gradient(160deg, rgba(63,224,247,.12), rgba(255,255,255,.02)); }
+  .source h3 { margin: 0 0 4px; font-size: 24px; letter-spacing: -0.02em; }
+  .source .req { color: var(--faint); font-size: 14px; margin-bottom: 18px; }
+  .source ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .source li { display: flex; gap: 10px; color: var(--muted); font-size: 15.5px; }
+  .source li::before { content: ""; flex: none; width: 18px; height: 18px; margin-top: 3px; border-radius: 50%; background: rgba(108,123,255,.25) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23dfe2ff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/11px no-repeat; }
+  .source.cam li::before { background-color: rgba(63,224,247,.22); }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 46px; counter-reset: s; }
+  .step { position: relative; padding: 26px 24px 24px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
+  .step::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-weight: 700; font-size: 15px; margin-bottom: 16px; background: linear-gradient(180deg, #5562f0, #3a44cc); }
+  .step h3 { margin: 0 0 6px; font-size: 18px; }
+  .step p { margin: 0; color: var(--muted); font-size: 15px; }
+  kbd { font-family: var(--mono); font-size: .85em; padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,.1); border: 1px solid var(--line); }
+
+  .privacy {
+    margin-top: 0; padding: 50px; border-radius: 28px; border: 1px solid var(--line);
+    background: radial-gradient(500px 260px at 0% 0%, rgba(108,123,255,.25), transparent 70%), var(--bg-2);
+    display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center;
+  }
+  .privacy ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .privacy li { display: flex; gap: 14px; align-items: flex-start; font-size: 16px; color: var(--muted); }
+  .privacy li b { color: var(--text); display: block; font-weight: 600; }
+  .privacy .x { flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: rgba(63,224,247,.14); color: var(--cyan); font-weight: 700; }
+
+  .install { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 46px; }
+  .demo-grid > *, .install > *, .sources > *, .cards > *, .steps > *, .privacy > * { min-width: 0; }
+  .box { padding: 28px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
+  .box h3 { margin: 0 0 14px; font-size: 19px; }
+  .box ol { margin: 0; padding-left: 20px; color: var(--muted); display: grid; gap: 8px; font-size: 15.5px; }
+  .code { position: relative; margin-top: 14px; }
+  pre {
+    margin: 0; padding: 40px 18px 16px; border-radius: 12px; background: rgba(0,0,0,.4); border: 1px solid var(--line);
+    font-family: var(--mono); font-size: 13.5px; line-height: 1.7; color: #dfe2ff; overflow-x: auto;
+  }
+  pre .c { color: var(--faint); }
+  .copy {
+    position: absolute; top: 10px; right: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
+    border-radius: 8px; padding: 5px 10px; font: 600 12px var(--font); cursor: pointer;
+  }
+  .copy:hover { color: var(--text); }
+
+  .faq { max-width: 780px; margin: 46px auto 0; display: grid; gap: 10px; }
+  details { border-radius: 16px; border: 1px solid var(--line); background: var(--surface); padding: 0 22px; }
+  summary { cursor: pointer; list-style: none; padding: 18px 0; font-weight: 600; font-size: 16.5px; display: flex; justify-content: space-between; gap: 16px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--faint); font-weight: 400; font-size: 22px; line-height: 1; transition: transform .2s; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { margin: 0 0 18px; color: var(--muted); }
+
+  .final { text-align: center; padding: 120px 0 40px; }
+  .final img { width: 84px; height: 84px; }
+  footer { position: relative; z-index: 1; border-top: 1px solid var(--line); margin-top: 60px; padding: 28px 0 40px; color: var(--faint); font-size: 14px; }
+  .foot { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; }
+  .foot a { color: var(--muted); text-decoration: none; }
+  .foot a:hover { color: var(--text); }
+
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 900px) {
+    .demo-grid, .sources, .install, .privacy { grid-template-columns: 1fr; }
+    .cards, .steps { grid-template-columns: 1fr 1fr; }
+    .privacy { padding: 32px; }
+    .nav-links a:not(.gh) { display: none; }
+  }
+  @media (max-width: 600px) {
+    .wrap { padding: 0 16px; }
+    .cards, .steps { grid-template-columns: 1fr; }
+    .doc { padding: 20px; }
+    section { padding-top: 80px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+
+<nav>
+  <div class="wrap nav">
+    <a class="brand" href="#"><img src="icon.png" alt=""> Lookaway</a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#install">Install</a>
+      <a class="gh" href="https://github.com/maeldd/lookaway">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <img class="hero-icon" src="icon.png" alt="Lookaway app icon">
+    <br>
+    <a class="pill" href="https://github.com/maeldd/lookaway/releases/latest"><b>New in 0.2</b> Camera support →</a>
+    <h1>Look away.<br><span class="soft">Your screen does too.</span></h1>
+    <p class="lede">A tiny, free macOS menu bar app that blurs your screen the moment your attention leaves it — using your AirPods' motion sensors or your Mac's camera.</p>
+    <div class="ctas">
+      <a class="btn btn-primary" href="https://github.com/maeldd/lookaway/releases/latest">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg>
+        Download for Mac
+      </a>
+      <a class="btn btn-ghost" href="https://github.com/maeldd/lookaway">View source</a>
+    </div>
+    <p class="meta">Free &amp; open source (MIT) · macOS 14+ · Apple Silicon &amp; Intel</p>
+  </div>
+
+  <div class="wrap demo" id="demo">
+    <div class="demo-grid">
+      <div class="mac" aria-label="Demo: a document that blurs when the head turns">
+        <div class="mac-bar">
+          <span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span>
+          <span class="mac-title">Q4 plan.pages</span>
+        </div>
+        <div class="doc">
+          <span class="tag">Confidential</span>
+          <h3>Q4 launch plan</h3>
+          <p>Draft for the leadership offsite. Please don't forward — numbers are still moving and pricing isn't final.</p>
+          <table>
+            <tr><td>Projected revenue</td><td>$4.82M</td></tr>
+            <tr><td>Hiring plan</td><td>+14 roles</td></tr>
+            <tr><td>Launch date</td><td>Nov 12</td></tr>
+            <tr><td>Codename</td><td>Northwind</td></tr>
+          </table>
+        </div>
+        <div class="veil" id="veil"></div>
+      </div>
+
+      <div class="panel">
+        <h4>Try it — turn the head</h4>
+        <div class="head-wrap">
+          <svg viewBox="-105 -95 210 170" aria-hidden="true">
+            <defs>
+              <linearGradient id="cone" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0" stop-color="#6c7bff" stop-opacity=".5"/>
+                <stop offset="1" stop-color="#6c7bff" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <!-- screen -->
+            <rect x="-62" y="-92" width="124" height="8" rx="4" fill="#dfe2ff" opacity=".85"/>
+            <!-- comfort zone -->
+            <path id="zone" fill="url(#cone)" d=""/>
+            <g id="head">
+              <path d="M0 -78 L0 -6" stroke="#3fe0f7" stroke-width="2" stroke-dasharray="3 5" opacity=".9"/>
+              <ellipse cx="-30" cy="6" rx="7" ry="11" fill="#5160f5"/>
+              <ellipse cx="30" cy="6" rx="7" ry="11" fill="#5160f5"/>
+              <circle r="30" cy="6" fill="#c9ceff"/>
+              <path d="M-7 -21 L0 -28 L7 -21" fill="#c9ceff"/>
+            </g>
+          </svg>
+        </div>
+        <div class="angle"><span id="deg">0°</span><small id="state">Looking at the screen</small></div>
+        <input id="slider" type="range" min="-45" max="45" value="0" step="1" aria-label="Head angle">
+        <div class="seg" role="group" aria-label="Blur type">
+          <button id="m-sweep" aria-pressed="true">Sweeping veil</button>
+          <button id="m-full" aria-pressed="false">Full blur</button>
+        </div>
+        <p class="hint">Comfort zone 15° · full cover at +18° — both adjustable in the app.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap center reveal">
+    <div class="eyebrow">Features</div>
+    <h2>Privacy that reacts<br>faster than a glance.</h2>
+    <p class="sub">Coffee shop, open space, train — Lookaway keeps what's on your screen between you and your screen.</p>
+  </div>
+  <div class="wrap cards">
+    <div class="card reveal">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M7 4a3 3 0 00-3 3v4a3 3 0 003 3v5a1.5 1.5 0 003 0V7a3 3 0 00-3-3zM17 4a3 3 0 013 3v4a3 3 0 01-3 3v5a1.5 1.5 0 01-3 0V7a3 3 0 013-3z"/></svg></div>
+      <h3>AirPods head tracking</h3>
+      <p>Uses the same motion sensors as spatial audio to know where your head points.</p>
+    </div>
+    <div class="card reveal">
+      <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg></div>
+      <h3>Or just the camera</h3>
+      <p>No AirPods? On-device face analysis follows your head, and notices when you step away.</p>
+    </div>
+    <div class="card reveal">
+      <div class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/></svg></div>
+      <h3>Shoulder-surfer alert</h3>
+      <p>A second face close enough to read your screen? Everything blurs at once.</p>
+    </div>
+    <div class="card reveal">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
+      <h3>Two blur styles</h3>
+      <p>A veil that sweeps in the direction you turn, or a clean full-screen fade.</p>
+    </div>
+    <div class="card reveal">
+      <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></div>
+      <h3>Tuned to you</h3>
+      <p>Comfort zone, delay before blurring, fade-in and fade-out — set them once and forget.</p>
+    </div>
+    <div class="card reveal">
+      <div class="ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M7 14h10"/></svg></div>
+      <h3>Shortcuts that stay out of the way</h3>
+      <p>Recenter with <kbd>⌃⌥⌘L</kbd>, clear an active blur with <kbd>Esc</kbd>. No Accessibility permission.</p>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap center reveal">
+    <div class="eyebrow">Two ways to sense you</div>
+    <h2>Pick a source. Or both.</h2>
+    <p class="sub">With both on, whichever notices first wins.</p>
+  </div>
+  <div class="wrap sources">
+    <div class="source reveal">
+      <h3>🎧 AirPods</h3>
+      <div class="req">AirPods 3rd gen or later, AirPods Pro, AirPods Max</div>
+      <ul>
+        <li>Precise yaw &amp; pitch from the earbuds' motion sensors</li>
+        <li>Camera stays off, no green light</li>
+        <li>Works in the dark and with any monitor layout</li>
+        <li>Barely touches your battery</li>
+      </ul>
+    </div>
+    <div class="source cam reveal">
+      <h3>📷 Camera</h3>
+      <div class="req">Built-in, external or Continuity Camera</div>
+      <ul>
+        <li>No extra hardware, no calibration needed</li>
+        <li>Blurs when nobody is in front of the screen</li>
+        <li>Detects a second person looking</li>
+        <li>Optional eye tracking (experimental)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap steps">
+    <div class="step reveal"><h3>Look at your screen</h3><p>Lookaway lives in the menu bar. It calibrates itself — or press <kbd>⌃⌥⌘L</kbd> to recenter.</p></div>
+    <div class="step reveal"><h3>Turn away</h3><p>Small movements inside the comfort zone are ignored. Beyond it, the blur rolls in.</p></div>
+    <div class="step reveal"><h3>Look back</h3><p>The screen clears instantly. Need it now? <kbd>Esc</kbd> always lifts the blur.</p></div>
+  </div>
+</section>
+
+<section id="privacy">
+  <div class="wrap">
+    <div class="privacy reveal">
+      <div>
+        <div class="eyebrow">Privacy</div>
+        <h2>It protects your screen.<br>It never looks at it.</h2>
+        <p class="sub">The blur is drawn by macOS itself, so Lookaway doesn't need — and doesn't ask for — Screen Recording. Every line of code is on GitHub.</p>
+      </div>
+      <ul>
+        <li><span class="x">✓</span><span><b>No network access</b>No analytics, no telemetry, no account.</span></li>
+        <li><span class="x">✓</span><span><b>No screen capture</b>Your screen content never reaches the app.</span></li>
+        <li><span class="x">✓</span><span><b>Camera frames stay in memory</b>Analyzed on-device with Apple's Vision framework, never stored or sent.</span></li>
+        <li><span class="x">✓</span><span><b>Open source, MIT</b>Read it, build it yourself, fork it.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap center reveal">
+    <div class="eyebrow">Install</div>
+    <h2>Up and running in a minute.</h2>
+  </div>
+  <div class="wrap install">
+    <div class="box reveal">
+      <h3>Download the app</h3>
+      <ol>
+        <li>Get the <b>.zip</b> from the <a href="https://github.com/maeldd/lookaway/releases/latest">latest release</a>.</li>
+        <li>Unzip and move <b>Lookaway.app</b> to Applications.</li>
+        <li>It isn't notarized yet: the first time, right-click → <b>Open</b>, or run:</li>
+      </ol>
+      <div class="code">
+        <pre><code>xattr -dr com.apple.quarantine /Applications/Lookaway.app</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+    </div>
+    <div class="box reveal">
+      <h3>Or build it yourself</h3>
+      <ol>
+        <li>Needs Xcode 15+ or the Swift command line tools.</li>
+        <li>Clone, build, open — that's it.</li>
+      </ol>
+      <div class="code">
+        <pre><code>git clone https://github.com/maeldd/lookaway.git
+cd lookaway
+./build.sh
+open build/Lookaway.app</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap center reveal">
+    <div class="eyebrow">FAQ</div>
+    <h2>Good questions.</h2>
+  </div>
+  <div class="wrap faq">
+    <details class="reveal"><summary>Which AirPods work?</summary><p>Any model with head tracking: AirPods 3rd generation or later, every AirPods Pro and AirPods Max. They need to be connected to the Mac. AirPods 1 and 2 don't have the sensors — use the camera source instead.</p></details>
+    <details class="reveal"><summary>Does the camera record me?</summary><p>No. About eight frames per second are analyzed in memory by Apple's Vision framework to find faces and their orientation, then discarded. Nothing is saved, nothing leaves your Mac. The green light stays on while the camera is in use, and the camera is fully off when you use the AirPods source.</p></details>
+    <details class="reveal"><summary>Why doesn't it need Screen Recording?</summary><p>Lookaway puts a click-through window above everything and lets macOS blur what's behind it, the same way menus and sidebars are frosted. The app never reads your screen's pixels.</p></details>
+    <details class="reveal"><summary>Will it get in the way while I work?</summary><p>The comfort zone ignores normal reading movements, and you can add a short delay so quick glances don't trigger anything. If the blur ever shows up when you don't want it, <kbd>Esc</kbd> clears it until you look back.</p></details>
+    <details class="reveal"><summary>Is it really free?</summary><p>Yes — MIT licensed, no subscription, no in-app purchase. Contributions and ideas are welcome on GitHub.</p></details>
+  </div>
+</section>
+
+<div class="wrap final reveal">
+  <img src="icon.png" alt="">
+  <h2>Keep your screen to yourself.</h2>
+  <div class="ctas">
+    <a class="btn btn-primary" href="https://github.com/maeldd/lookaway/releases/latest">Download for Mac</a>
+    <a class="btn btn-ghost" href="https://github.com/maeldd/lookaway">Star on GitHub</a>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap foot">
+    <span>Lookaway · MIT License</span>
+    <span>
+      <a href="https://github.com/maeldd/lookaway">GitHub</a> ·
+      <a href="https://github.com/maeldd/lookaway/releases">Releases</a> ·
+      <a href="https://github.com/maeldd/lookaway/issues">Report an issue</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const COMFORT = 15, TRANSITION = 18, FEATHER = 25;
+  const veil = document.getElementById('veil');
+  const slider = document.getElementById('slider');
+  const deg = document.getElementById('deg');
+  const state = document.getElementById('state');
+  const head = document.getElementById('head');
+  const zone = document.getElementById('zone');
+  const bSweep = document.getElementById('m-sweep');
+  const bFull = document.getElementById('m-full');
+  let full = false, auto = true, t0 = performance.now();
+
+  // Comfort-zone cone in front of the head.
+  const r = 80, a = COMFORT * Math.PI / 180;
+  zone.setAttribute('d', `M0 6 L${-r * Math.sin(a)} ${6 - r * Math.cos(a)} A${r} ${r} 0 0 1 ${r * Math.sin(a)} ${6 - r * Math.cos(a)} Z`);
+
+  function render(angle) {
+    // Positive angle = head turned to the user's left (rotates the head counter-clockwise).
+    head.setAttribute('transform', `rotate(${-angle})`);
+    deg.textContent = `${Math.round(Math.abs(angle))}°${angle > 0.5 ? ' left' : angle < -0.5 ? ' right' : ''}`;
+    const over = Math.abs(angle) - COMFORT;
+    const p = Math.max(0, Math.min(1, over / TRANSITION));
+    state.textContent = over <= 0 ? 'Looking at the screen' : p < 1 ? 'Blur rolling in…' : 'Screen covered';
+    if (full) {
+      veil.classList.toggle('on', over > 0);
+    } else {
+      // Head left → veil starts on the right edge and moves left (it follows the head).
+      veil.style.setProperty('--dir', angle > 0 ? 'to left' : 'to right');
+      veil.style.setProperty('--edge', `${p * (100 + FEATHER) - FEATHER}%`);
+    }
+  }
+
+  function setMode(isFull) {
+    full = isFull;
+    veil.classList.toggle('full', full);
+    veil.classList.remove('on');
+    veil.style.setProperty('--edge', '-25%');
+    bSweep.setAttribute('aria-pressed', String(!full));
+    bFull.setAttribute('aria-pressed', String(full));
+    render(+slider.value);
+  }
+  bSweep.addEventListener('click', () => setMode(false));
+  bFull.addEventListener('click', () => setMode(true));
+
+  slider.addEventListener('input', () => { auto = false; render(+slider.value); });
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function loop(now) {
+    if (!auto) return;
+    // Look at the screen, turn left, back, turn right, back.
+    const s = ((now - t0) / 1000) % 8;
+    const ease = x => 0.5 - 0.5 * Math.cos(Math.PI * x);
+    let ang = 0;
+    if (s < 1) ang = 0;
+    else if (s < 2.2) ang = 40 * ease((s - 1) / 1.2);
+    else if (s < 3.2) ang = 40;
+    else if (s < 4.2) ang = 40 * (1 - ease((s - 3.2) / 1));
+    else if (s < 5) ang = 0;
+    else if (s < 6.2) ang = -40 * ease((s - 5) / 1.2);
+    else if (s < 7) ang = -40;
+    else ang = -40 * (1 - ease(s - 7));
+    slider.value = Math.round(ang);
+    render(ang);
+    requestAnimationFrame(loop);
+  }
+  if (reduce) render(0); else requestAnimationFrame(loop);
+
+  // Copy buttons
+  document.querySelectorAll('.copy').forEach(btn => btn.addEventListener('click', async () => {
+    const text = btn.previousElementSibling.innerText;
+    try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
+    catch { btn.textContent = 'Select & copy'; }
+    setTimeout(() => (btn.textContent = 'Copy'), 1600);
+  }));
+
+  // Reveal on scroll
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+})();
+</script>
+</body>
+</html>
