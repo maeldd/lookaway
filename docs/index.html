@@ -151,13 +151,11 @@
     transition: transform .25s, background .25s, border-color .25s;
   }
   .card:hover { transform: translateY(-3px); background: var(--surface-2); border-color: rgba(108, 123, 255, .35); }
-  .ico {
-    width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 16px;
-    background: linear-gradient(160deg, rgba(108,123,255,.35), rgba(58,45,184,.25)); border: 1px solid rgba(108,123,255,.35);
-  }
-  .ico svg { width: 22px; height: 22px; stroke: #dfe2ff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .card h3 { margin: 0 0 6px; font-size: 18px; letter-spacing: -0.01em; }
-  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .card { display: grid; grid-template-columns: 24px 1fr; column-gap: 12px; align-items: center; align-content: start; }
+  .ico { display: contents; }
+  .ico svg { width: 24px; height: 24px; stroke: var(--cyan); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .card h3 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
+  .card p { grid-column: 1 / -1; margin: 10px 0 0; color: var(--muted); font-size: 15px; }
 
   .sources { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 46px; }
   .source { padding: 30px; border-radius: 24px; border: 1px solid var(--line); background: linear-gradient(160deg, rgba(108,123,255,.14), rgba(255,255,255,.02)); }
@@ -365,7 +363,7 @@
     </div>
     <div class="card reveal">
       <div class="ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M7 14h10"/></svg></div>
-      <h3>Shortcuts that stay out of the way</h3>
+      <h3>Quiet shortcuts</h3>
       <p>Recenter with <kbd>⌃⌥⌘L</kbd>, clear an active blur with <kbd>Esc</kbd>. No Accessibility permission.</p>
     </div>
   </div>
