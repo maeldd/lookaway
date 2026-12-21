@@ -8,7 +8,11 @@ Lookaway is a tiny open-source macOS menu bar app. It follows your attention —
 
 Useful in open spaces, cafés, trains — or just to play with head tracking on macOS.
 
-*[Version française](README.fr.md)*
+<p align="center">
+  <a href="https://maeldd.github.io/lookaway/"><b>🌐 Website &amp; live demo</b></a> ·
+  <a href="https://github.com/maeldd/lookaway/releases/latest"><b>⬇️ Download</b></a> ·
+  <a href="README.fr.md">🇫🇷 Version française</a>
+</p>
 
 ---
 

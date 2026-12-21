@@ -6,7 +6,11 @@
 
 Lookaway est une petite app macOS open source qui vit dans la barre de menus. Elle lit le suivi de la tête des AirPods compatibles et, dès que vous tournez la tête, fait glisser un voile flou sur tous vos écrans. Regardez à nouveau l'écran et tout redevient net.
 
-*[English version](README.md)*
+<p align="center">
+  <a href="https://maeldd.github.io/lookaway/"><b>🌐 Site &amp; démo interactive</b></a> ·
+  <a href="https://github.com/maeldd/lookaway/releases/latest"><b>⬇️ Télécharger</b></a> ·
+  <a href="README.md">🇬🇧 English version</a>
+</p>
 
 ## Fonctionnalités
 
